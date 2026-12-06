@@ -148,7 +148,7 @@ DATE_CHECK = [
     "NOT YET PROVEN: Peru winners (counting under way); Eisenkot\u2019s coalition (deadline midnight); "
     "Spurs\u2013Arsenal and NFL results (still to play).",
     "Sources: AP \u00b7 Reuters \u00b7 BBC \u00b7 The Guardian \u00b7 NYT \u00b7 IANS \u00b7 ONPE \u00b7 CCA. "
-    "Built 6 Dec 2026, 22:00 WIB.",
+    "Built 6 Dec 2026, evening WIB.",
 ]
 
 # Rough continent outlines (lon, lat) for a stylised flat world map.
@@ -308,28 +308,36 @@ def draw_hero_scene(draw, x0, y0, w, h):
 
 def draw_map(draw, x0, y0, w, h):
     """Stylised world map with numbered pins."""
+    # Label offsets (dx, dy) for pins whose numbered circles would
+    # otherwise touch a neighbour; a thin leader line joins dot to label.
+    OFFSETS = {
+        "London": (-16, -16),
+        "SE Ukraine": (20, -18),
+        "Gaza": (16, -12),
+        "Ladakh": (16, -18),
+        "Reko Diq": (20, 12),
+        "Baidoa": (-14, 14),
+    }
+
     def proj(lon, lat):
         return (x0 + (lon + 180.0) / 360.0 * w,
                 y0 + (75.0 - lat) / 130.0 * h)
     for poly in CONTINENTS:
         draw.polygon([proj(lon, lat) for lon, lat in poly], fill=LAND)
-    fnt = font(SANS_B, 10)
+    fnt = font(SANS_B, 11)
     for num, label, lon, lat in PINS:
         px, py = proj(lon, lat)
-        # leader line for the Europe / Mediterranean cluster
-        if label in ("London", "SE Ukraine", "Gaza"):
-            ox, oy = {"London": (-16, -16), "SE Ukraine": (14, -14),
-                      "Gaza": (14, 12)}[label]
-            draw.line([px, py, px + ox, py + oy], fill=NAVY, width=1)
+        if label in OFFSETS:
+            ox, oy = OFFSETS[label]
             cx, cy = px + ox, py + oy
+            draw.line([px, py, cx, cy], fill=NAVY, width=1)
+            draw.ellipse([px - 2, py - 2, px + 2, py + 2], fill=NAVY)
         else:
             cx, cy = px, py
-        draw.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=NAVY,
+        draw.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=NAVY,
                      outline=(255, 255, 255), width=1)
         tw = draw.textlength(str(num), font=fnt)
-        draw.text((cx - tw / 2, cy - 7), str(num), font=fnt, fill=(255, 255, 255))
-        if label not in ("London", "SE Ukraine", "Gaza"):
-            draw.ellipse([px - 2, py - 2, px + 2, py + 2], fill=(255, 255, 255))
+        draw.text((cx - tw / 2, cy - 6), str(num), font=fnt, fill=(255, 255, 255))
 
 
 def draw_page():
